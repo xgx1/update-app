@@ -371,6 +371,10 @@ public sealed class Runner
     private static string Truncate(string? s, int max)
     {
         if (string.IsNullOrEmpty(s)) return "";
-        return s.Length <= max ? s : s[..max] + $"\n…（截断，共 {s.Length} 字符）";
+        if (s.Length <= max) return s;
+        // 头尾都留：scoop 的逐应用更新结果在末尾，只截前 N 字符会把要诊断的部分丢掉
+        var head = max / 4;
+        var tail = max - head;
+        return s[..head] + $"\n…（截断，共 {s.Length} 字符）\n" + s[^tail..];
     }
 }
